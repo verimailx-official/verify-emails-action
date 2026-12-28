@@ -16,7 +16,7 @@ when the list contains addresses that will bounce.
 ## Quick start
 
 ```yaml
-- uses: verimailx/verify-emails-action@v1
+- uses: verimailx-official/verify-emails-action@v1
   with:
     api-key: ${{ secrets.VERIMAILX_API_KEY }}
     emails: |
@@ -85,7 +85,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: verimailx/verify-emails-action@v1
+      - uses: verimailx-official/verify-emails-action@v1
         with:
           api-key: ${{ secrets.VERIMAILX_API_KEY }}
           file: data/contacts.csv
@@ -119,7 +119,7 @@ jobs:
             | grep -E '^\+[^+]' | sed 's/^+//' > added.txt || true
           echo "count=$(wc -l < added.txt | tr -d ' ')" >> "$GITHUB_OUTPUT"
 
-      - uses: verimailx/verify-emails-action@v1
+      - uses: verimailx-official/verify-emails-action@v1
         if: steps.added.outputs.count != '0'
         with:
           api-key: ${{ secrets.VERIMAILX_API_KEY }}
@@ -149,7 +149,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - id: verify
-        uses: verimailx/verify-emails-action@v1
+        uses: verimailx-official/verify-emails-action@v1
         with:
           api-key: ${{ secrets.VERIMAILX_API_KEY }}
           file: data/subscribers.csv
@@ -255,7 +255,7 @@ GitHub's requirements, and where each is satisfied:
 
 | Requirement | Status |
 |---|---|
-| **One action per repository**, with `action.yml` at the repository root | Publish the contents of this folder as its own repo (suggested name `verimailx/verify-emails-action`). The Marketplace will not accept an action nested in a subdirectory. |
+| **One action per repository**, with `action.yml` at the repository root | The dedicated repository is `verimailx-official/verify-emails-action`; `action.yml` is at its root. The Marketplace will not accept an action nested in a subdirectory. |
 | `action.yml` has `name`, `description`, `author`, `branding.icon`, `branding.color` | `icon: mail`, `color: blue` — both from the allowed Feather/colour sets |
 | Unique `name` across the Marketplace | `VeriMailX Email Verification` — check availability at publish time |
 | `README.md` describing inputs, outputs and usage | This file |
@@ -266,8 +266,9 @@ GitHub's requirements, and where each is satisfied:
 
 ### Steps
 
-1. Create a public repo, e.g. `verimailx/verify-emails-action`, and copy the
-   contents of this folder to its root. Do not nest it.
+1. Use `verimailx-official/verify-emails-action` as the Action repository and keep
+   these package files at its root. The repository must be public for Marketplace
+   publication; make that change only for the owner-approved launch.
 2. `npm install && npm run all`, then commit **including `dist/`**.
 3. `LICENSE` is included with the MIT terms declared in `package.json`.
 4. Tag and release:

@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - id: verify
-        uses: verimailx/verify-emails-action@v1
+        uses: verimailx-official/verify-emails-action@v1
         with:
           api-key: ${{ secrets.VERIMAILX_API_KEY }}
           file: data/subscribers.csv

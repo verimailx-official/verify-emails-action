@@ -1,0 +1,32 @@
+# Fail a pull request only when the addresses it ADDS are undeliverable.
+# Pre-existing entries that have gone stale do not block unrelated work.
+name: Verify new mailing-list entries
+
+on:
+  pull_request:
+    paths: ['mailing-list.txt']
+
+jobs:
+  verify-added:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Collect addresses added in this PR
+        id: added
+        run: |
+          git diff "origin/${{ github.base_ref }}"...HEAD -- mailing-list.txt \
+            | grep -E '^\+[^+]' | sed 's/^+//' > added.txt || true
+          echo "count=$(wc -l < added.txt | tr -d ' ')" >> "$GITHUB_OUTPUT"
+          echo "Added $(wc -l < added.txt | tr -d ' ') line(s)."
+
+      - uses: verimailx/verify-emails-action@v1
+        if: steps.added.outputs.count != '0'
+        with:
+          api-key: ${{ secrets.VERIMAILX_API_KEY }}
+          file: added.txt
+          # A new subscriber on a catch-all domain is worth a second look,
+          # so risky counts against a PR even though it would not in a report.
+          fail-on: invalid,risky

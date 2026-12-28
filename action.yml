@@ -1,0 +1,92 @@
+name: 'VeriMailX Email Verification'
+description: 'Verify a list of email addresses with VeriMailX and fail the build on undeliverable addresses.'
+author: 'VeriMailX'
+
+branding:
+  icon: 'mail'
+  color: 'blue'
+
+inputs:
+  api-key:
+    description: >-
+      VeriMailX API key (starts with vk_). Create one at
+      https://www.verimailx.com/dashboard/api-keys and store it as an encrypted
+      repository or organization secret. Never hard-code it in a workflow.
+    required: true
+
+  emails:
+    description: >-
+      Newline-separated list of email addresses to verify. Mutually exclusive
+      with `file`. Blank lines and lines starting with # are ignored.
+    required: false
+    default: ''
+
+  file:
+    description: >-
+      Path (relative to the workspace) of a CSV or TXT file holding the
+      addresses. Mutually exclusive with `emails`. A .txt file is read as one
+      address per line; a .csv file is parsed and the `column` input selects
+      which column holds the address.
+    required: false
+    default: ''
+
+  column:
+    description: >-
+      For a CSV `file`, the header name or zero-based index of the column
+      holding the email address. Defaults to auto-detection: the first column
+      whose header matches /e-?mail/i, else the first column.
+    required: false
+    default: ''
+
+  fail-on:
+    description: >-
+      Which verdicts fail the step. One of `invalid`, `invalid,risky`, or
+      `none`. Any comma-separated subset of valid/invalid/risky/unresolved is
+      accepted. `unresolved` means the receiving server gave no definite answer
+      and is NOT a deliverability verdict, so it is never included by default.
+    required: false
+    default: 'invalid'
+
+  timeout-minutes:
+    description: >-
+      Maximum minutes to wait for the bulk job to finish before failing with a
+      timeout. The job keeps running server-side; re-run with the printed
+      job-id to collect it.
+    required: false
+    default: '30'
+
+  output-file:
+    description: >-
+      Path to write the results CSV to. Set to an empty string to skip writing
+      a file. The directory is created if missing.
+    required: false
+    default: 'verimailx-results.csv'
+
+  poll-interval-seconds:
+    description: 'Seconds between job status polls (minimum 5).'
+    required: false
+    default: '10'
+
+outputs:
+  job-id:
+    description: >-
+      The VeriMailX bulk job id. Lists over 100 addresses are verified in
+      chunks of 100, so this is then a comma-separated list of job ids.
+  results-path:
+    description: 'Path of the written results CSV, or empty if `output-file` was empty.'
+  total:
+    description: 'Number of addresses submitted.'
+  valid:
+    description: 'Count of addresses returned as valid.'
+  invalid:
+    description: 'Count of addresses returned as invalid.'
+  risky:
+    description: 'Count of addresses returned as risky.'
+  unresolved:
+    description: 'Count of addresses that could not be determined. Retry these later.'
+  failed-count:
+    description: 'Number of addresses matching `fail-on`. Zero when `fail-on` is `none`.'
+
+runs:
+  using: 'node24'
+  main: 'dist/index.js'

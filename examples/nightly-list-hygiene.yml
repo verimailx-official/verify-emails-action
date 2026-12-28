@@ -1,0 +1,49 @@
+# Nightly hygiene report. Never fails the schedule; opens an issue when the
+# share of undeliverable addresses crosses a threshold.
+name: Nightly list hygiene
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - id: verify
+        uses: verimailx/verify-emails-action@v1
+        with:
+          api-key: ${{ secrets.VERIMAILX_API_KEY }}
+          file: data/subscribers.csv
+          fail-on: none
+          timeout-minutes: 120
+          output-file: reports/verimailx-${{ github.run_id }}.csv
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verimailx-results
+          path: reports/
+          retention-days: 30
+
+      - name: Open an issue when hygiene degrades
+        if: fromJSON(steps.verify.outputs.invalid) > 50
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `List hygiene: ${{ steps.verify.outputs.invalid }} undeliverable addresses`,
+              body: [
+                '`${{ steps.verify.outputs.invalid }}` of `${{ steps.verify.outputs.total }}` addresses are undeliverable.',
+                '`${{ steps.verify.outputs.risky }}` risky, `${{ steps.verify.outputs.unresolved }}` unresolved — retry those, they are not a verdict.',
+                'Job `${{ steps.verify.outputs.job-id }}`. Full results are attached to the workflow run.'
+              ].join('\n\n')
+            })

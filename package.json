@@ -1,0 +1,31 @@
+{
+  "name": "verimailx-github-action",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitHub Action that verifies email addresses with VeriMailX and can fail a build on undeliverable addresses.",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "ncc build src/index.js -o dist --minify --license licenses.txt && node scripts/fix-esm-bundle.mjs",
+    "test": "node --test \"test/*.test.js\"",
+    "all": "npm run test && npm run build"
+  },
+  "keywords": [
+    "email",
+    "verification",
+    "validation",
+    "deliverability",
+    "verimailx"
+  ],
+  "author": "VeriMailX",
+  "license": "MIT",
+  "dependencies": {
+    "@actions/core": "^3.0.1"
+  },
+  "devDependencies": {
+    "@vercel/ncc": "^0.38.3"
+  },
+  "type": "module"
+}

@@ -1,0 +1,22 @@
+# Verify a contact list committed to the repository whenever it changes.
+name: Verify contact list
+
+on:
+  pull_request:
+    paths: ['data/contacts.csv']
+  push:
+    branches: [main]
+    paths: ['data/contacts.csv']
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: verimailx/verify-emails-action@v1
+        with:
+          api-key: ${{ secrets.VERIMAILX_API_KEY }}
+          file: data/contacts.csv
+          column: email
+          fail-on: invalid

@@ -1,0 +1,27 @@
+# CI for the action's own repository: keeps dist/ honest.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Fail if dist/ is stale
+        run: |
+          if [ -n "$(git status --porcelain dist/)" ]; then
+            echo "dist/ differs from a fresh build. Run 'npm run build' and commit it."
+            git diff --stat dist/
+            exit 1
+          fi
